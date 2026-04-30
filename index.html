@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>PATRANIAGA - Investasi Minyak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .tab-active { color: #f59e0b; font-weight: 600; border-bottom: 2px solid #f59e0b; }
+        .card-hover:hover { transform: translateY(-4px); transition: all 0.2s ease; }
+        .toast-notif { position: fixed; bottom: 80px; right: 16px; z-index: 1100; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 8px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; box-shadow: 0 -4px 12px rgba(0,0,0,0.08); border-top: 1px solid #f0f0f0; z-index: 50; padding-bottom: env(safe-area-inset-bottom); }
+        .main-container { padding-bottom: 75px; }
+        .modal { transition: opacity 0.2s ease; }
+        .compact-card { transition: all 0.2s; }
+        .compact-card:hover { transform: translateY(-2px); }
+        .chat-bubble-user { background-color: #f59e0b; color: white; border-radius: 18px 18px 4px 18px; padding: 8px 12px; margin-bottom: 8px; max-width: 80%; align-self: flex-end; }
+        .chat-bubble-support { background-color: #e5e7eb; color: #1f2937; border-radius: 18px 18px 18px 4px; padding: 8px 12px; margin-bottom: 8px; max-width: 80%; align-self: flex-start; }
+        .chat-bubble-typing { background-color: #e5e7eb; color: #6b7280; border-radius: 18px 18px 18px 4px; padding: 8px 12px; margin-bottom: 8px; max-width: 80%; align-self: flex-start; font-style: italic; }
+        .about-card-small { transition: transform 0.2s, box-shadow 0.2s; }
+        .about-card-small:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .chat-image { max-width: 200px; max-height: 150px; border-radius: 12px; margin-top: 4px; cursor: pointer; }
+        .notification-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: none;
+        }
+        .notification-item { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; }
+        .notification-item:hover { background: #fef3c7; }
+        .notification-item.unread { background: #fffbeb; }
+        .notification-title { font-weight: 600; font-size: 0.85rem; }
+        .notification-message { font-size: 0.75rem; color: #6b7280; }
+        .notification-time { font-size: 0.65rem; color: #9ca3af; margin-top: 4px; }
+        .method-option { transition: all 0.2s; }
+        .method-option.active { background-color: #f0fdf4; border-color: #22c55e; }
+        .method-option.bank-active { background-color: #eff6ff; border-color: #3b82f6; }
+        .share-btn { transition: transform 0.2s; }
+        .share-btn:hover { transform: scale(1.05); }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #f59e0b; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 10px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .typing-dots span { animation: blink 1.4s infinite; font-size: 1.2rem; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 60%, 100% { opacity: 0; } 30% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-yellow-100 font-sans">
+
+    <!-- Auth Container -->
+    <div id="authContainer" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 md:p-8">
+            <div class="text-center mb-6">
+                <i class="fas fa-oil-can text-5xl text-amber-600"></i>
+                <h1 class="text-3xl font-bold text-gray-800 mt-2">PATRANIAGA</h1>
+                <p class="text-gray-500">Investasi Minyak · Komisi Harian + Referral</p>
+            </div>
+            <div class="flex border-b mb-6">
+                <button id="tabLoginBtn" class="w-1/2 py-2 font-semibold text-amber-600 border-b-2 border-amber-500">Login</button>
+                <button id="tabRegisterBtn" class="w-1/2 py-2 font-semibold text-gray-500">Daftar</button>
+            </div>
+            <div id="loginForm">
+                <div class="mb-4"><label class="block text-gray-700 text-sm font-bold mb-2">Username</label><input type="text" id="loginUsername" class="w-full px-4 py-2 border rounded-lg" placeholder="Username"></div>
+                <div class="mb-6"><label class="block text-gray-700 text-sm font-bold mb-2">Password</label><input type="password" id="loginPassword" class="w-full px-4 py-2 border rounded-lg" placeholder="Password"></div>
+                <button id="doLoginBtn" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg">MASUK</button>
+            </div>
+            <div id="registerForm" class="hidden">
+                <div class="mb-2"><label class="block text-gray-700 text-sm font-bold mb-1">Username</label><input type="text" id="regUsername" class="w-full px-4 py-2 border rounded-lg" placeholder="Username"></div>
+                <div class="mb-2"><label class="block text-gray-700 text-sm font-bold mb-1">Password</label><input type="password" id="regPassword" class="w-full px-4 py-2 border rounded-lg" placeholder="Min 4 karakter"></div>
+                <div class="mb-2"><label class="block text-gray-700 text-sm font-bold mb-1">Konfirmasi Password</label><input type="password" id="regConfirm" class="w-full px-4 py-2 border rounded-lg" placeholder="Ulangi password"></div>
+                <div class="mb-2"><label class="block text-gray-700 text-sm font-bold mb-1">Nomor Telepon</label><input type="tel" id="regPhone" class="w-full px-4 py-2 border rounded-lg" placeholder="Contoh: 08123456789"></div>
+                <div class="mb-2"><label class="block text-gray-700 text-sm font-bold mb-1">Gmail</label><input type="email" id="regEmail" class="w-full px-4 py-2 border rounded-lg" placeholder="example@gmail.com"></div>
+                <div class="mb-3"><label class="block text-gray-700 text-sm font-bold mb-1">Kode Referral (opsional)</label><input type="text" id="regReferralCode" class="w-full px-4 py-2 border rounded-lg" placeholder="Masukkan kode referral teman"></div>
+                <button id="doRegisterBtn" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg">DAFTAR</button>
+            </div>
+            <p class="text-xs text-center text-gray-400 mt-6">*Wajib punya akun untuk mengakses investasi</p>
+        </div>
+    </div>
+
+    <!-- Dashboard Utama -->
+    <div id="dashboardContainer" class="hidden min-h-screen bg-gray-50">
+        <nav class="bg-white shadow-md sticky top-0 z-20">
+            <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+                <div class="flex items-center space-x-2"><i class="fas fa-oil-can text-2xl text-amber-600"></i><span class="font-bold text-xl text-gray-800">PATRANIAGA</span></div>
+                <div class="flex items-center space-x-3 relative">
+                    <span id="navUsername" class="text-gray-700 font-medium hidden md:inline"></span>
+                    <div class="relative">
+                        <button id="notificationBell" class="text-gray-600 hover:text-amber-600 transition relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span id="notificationBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 hidden">0</span>
+                        </button>
+                        <div id="notificationDropdown" class="notification-dropdown">
+                            <div class="p-2 border-b flex justify-between items-center sticky top-0 bg-white">
+                                <span class="font-bold text-sm">Notifikasi</span>
+                                <button id="markAllReadBtn" class="text-xs text-amber-600 hover:text-amber-700">Tandai semua sudah dibaca</button>
+                            </div>
+                            <div id="notificationList"></div>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1 rounded-full text-sm"><i class="fas fa-sign-out-alt mr-1"></i> Keluar</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto px-4 py-6 max-w-7xl main-container">
+            <!-- TAB UTAMA -->
+            <div id="tabUtama" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
+                    <div class="bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl shadow-lg p-5 text-white"><p class="text-sm opacity-90"><i class="fas fa-wallet mr-1"></i> Total Saldo</p><p class="text-3xl font-bold mt-1" id="userBalanceDisplay">Rp0</p><p class="text-xs mt-2">Min. Deposit Rp50.000</p></div>
+                    <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-amber-500"><p class="text-gray-500 text-sm"><i class="fas fa-chart-line mr-1"></i> Total Investasi</p><p class="text-2xl font-bold text-gray-800" id="totalInvested">Rp0</p></div>
+                    <div class="bg-white rounded-2xl shadow p-5 border-l-4 border-green-500"><p class="text-gray-500 text-sm"><i class="fas fa-coins mr-1"></i> Komisi Harian Aktif</p><p class="text-2xl font-bold text-green-600" id="dailyCommissionTotal">Rp0</p><p class="text-xs text-gray-400">Cair setiap 24 jam</p></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-6 max-w-md mx-auto md:mx-0 md:max-w-full">
+                    <div class="bg-white rounded-xl shadow-md p-3 border-t-4 border-green-500 compact-card cursor-pointer hover:shadow-lg" id="depositCard"><div class="flex items-center justify-between mb-1"><h3 class="text-sm font-bold text-gray-700"><i class="fas fa-plus-circle text-green-600 mr-1"></i> Deposit</h3><i class="fas fa-arrow-right text-green-500 text-xs"></i></div><p class="text-xs text-gray-500">Klik untuk deposit via QRIS / Bank</p></div>
+                    <div class="bg-white rounded-xl shadow-md p-3 border-t-4 border-red-500 compact-card cursor-pointer hover:shadow-lg" id="withdrawCard"><div class="flex items-center justify-between mb-1"><h3 class="text-sm font-bold text-gray-700"><i class="fas fa-arrow-up text-red-500 mr-1"></i> Withdraw</h3><i class="fas fa-arrow-right text-red-500 text-xs"></i></div><p class="text-xs text-gray-500">Klik untuk tarik saldo</p></div>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🛢️ Paket Investasi Minyak</h2>
+                <p class="text-sm text-gray-500 mb-4">*Setiap paket memberi komisi 10% per hari (setiap 24 jam) dari harga paket. Komisi otomatis ditambahkan setiap 24 jam.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-6" id="packagesGrid"></div>
+            </div>
+
+            <!-- TAB PORTOFOLIO, REFERRAL, RIWAYAT, TENTANG (konten disederhanakan) -->
+            <div id="tabPortofolio" class="tab-content hidden"><div class="bg-white rounded-2xl shadow-md p-6"><h2 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-pie text-amber-500"></i> Portofolio Saya</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"><div class="bg-blue-50 p-4 rounded-xl"><p class="text-gray-600">Total Modal Investasi</p><p class="text-2xl font-bold text-blue-700" id="portoTotalInvest">Rp0</p></div><div class="bg-purple-50 p-4 rounded-xl"><p class="text-gray-600">Komisi Harian Aktif</p><p class="text-2xl font-bold text-purple-700" id="portoDailyCommission">Rp0</p></div></div><h3 class="text-xl font-bold mb-3">📦 Daftar Investasi Aktif</h3><div id="portofolioInvestmentsList" class="space-y-3 max-h-96 overflow-y-auto"></div></div></div>
+            <div id="tabReferral" class="tab-content hidden"><div class="bg-white rounded-2xl shadow-md p-6"><h2 class="text-2xl font-bold text-gray-800 mb-2"><i class="fas fa-users text-amber-500"></i> Program Referral</h2><p class="text-gray-500 mb-4">Dapatkan bonus 5% dari setiap deposit yang dilakukan oleh teman yang mendaftar menggunakan kode referral Anda.</p><div class="bg-amber-50 p-4 rounded-xl mb-6"><p class="text-sm font-semibold text-gray-700">Kode Referral Anda:</p><div class="flex flex-wrap items-center gap-2 mt-1"><code id="myReferralCode" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-lg font-mono">-</code><button id="copyReferralBtn" class="bg-amber-500 text-white px-3 py-2 rounded-lg text-sm"><i class="fas fa-copy"></i> Salin</button></div><p class="text-xs text-gray-500 mt-2">Bagikan kode ini ke teman, setiap mereka deposit Anda dapat 5% dari nominal depositnya.</p></div><div class="mb-6"><p class="text-sm font-semibold text-gray-700 mb-2">Link Referral Anda:</p><div class="flex flex-wrap gap-2 items-center"><input type="text" id="referralLinkInput" readonly class="flex-1 border rounded-lg px-3 py-2 bg-gray-50 text-sm" value=""><button id="copyLinkBtn" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg text-sm"><i class="fas fa-link"></i> Salin Link</button></div></div><div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4"><button id="shareWA" class="share-btn bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-whatsapp"></i> WhatsApp</button><button id="shareTelegram" class="share-btn bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-telegram-plane"></i> Telegram</button><button id="shareFB" class="share-btn bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-facebook-f"></i> Facebook</button><button id="shareX" class="share-btn bg-black hover:bg-gray-800 text-white py-2 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-twitter"></i> X</button><button id="shareIG" class="share-btn bg-pink-600 hover:bg-pink-700 text-white py-2 rounded-lg flex items-center justify-center gap-2"><i class="fab fa-instagram"></i> Instagram</button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6"><div class="bg-green-50 p-4 rounded-lg"><p class="text-gray-600">Total Bonus Referral</p><p class="text-2xl font-bold text-green-700" id="totalReferralBonus">Rp0</p></div><div class="bg-blue-50 p-4 rounded-lg"><p class="text-gray-600">Jumlah Referral</p><p class="text-2xl font-bold text-blue-700" id="totalReferralCount">0</p></div></div><h3 class="font-bold text-lg mb-2 mt-4">📋 Daftar Referral Anda</h3><div id="referralListContainer" class="space-y-2 max-h-60 overflow-y-auto"></div></div></div>
+            <div id="tabRiwayat" class="tab-content hidden"><div class="bg-white rounded-2xl shadow-md p-6"><h2 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-history text-amber-500"></i> Riwayat Transaksi</h2><div id="historyList" class="space-y-2 max-h-[500px] overflow-y-auto"></div></div></div>
+            <div id="tabTentang" class="tab-content hidden"><div class="bg-white rounded-2xl shadow-md p-6"><div class="max-w-md mx-auto mb-8"><div class="flex items-center justify-center gap-2 mb-4"><i class="fas fa-id-card text-2xl text-amber-600"></i><h2 class="text-xl font-bold text-gray-800">Detail Akun</h2><button id="editAccountBtn" class="ml-2 text-gray-500 hover:text-amber-600 transition"><i class="fas fa-cog text-lg"></i></button></div><div class="bg-gradient-to-r from-amber-50 to-yellow-50 p-5 rounded-xl border border-amber-200 shadow-sm"><div class="space-y-3"><div class="flex items-center gap-2"><i class="fas fa-user-circle text-amber-500 w-5"></i><span class="font-semibold">Username:</span> <span id="aboutUsernameDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-calendar-alt text-amber-500 w-5"></i><span class="font-semibold">Bergabung:</span> <span id="aboutJoinDateDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-chart-line text-amber-500 w-5"></i><span class="font-semibold">Total Investasi:</span> <span id="aboutTotalInvestDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-wallet text-amber-500 w-5"></i><span class="font-semibold">Saldo:</span> <span id="aboutBalanceDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-gift text-amber-500 w-5"></i><span class="font-semibold">Bonus Referral:</span> <span id="aboutReferralBonusDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-phone text-amber-500 w-5"></i><span class="font-semibold">No. Telepon:</span> <span id="aboutPhoneDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-envelope text-amber-500 w-5"></i><span class="font-semibold">Gmail:</span> <span id="aboutEmailDetail" class="text-gray-700"></span></div><div class="flex items-center gap-2"><i class="fas fa-university text-amber-500 w-5"></i><span class="font-semibold">Rekening Withdraw:</span> <span id="aboutWithdrawStatus" class="text-gray-700">Belum dikaitkan</span></div></div></div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto"><div class="bg-white rounded-xl shadow-md p-4 border-t-4 border-blue-500 about-card-small cursor-pointer hover:shadow-lg transition" id="liveChatCard"><div class="flex items-center justify-between mb-2"><h3 class="text-md font-bold text-gray-800"><i class="fas fa-headset text-blue-600 mr-2"></i> Live Chat & Pengaduan</h3><i class="fas fa-comment-dots text-blue-500 text-lg"></i></div><p class="text-xs text-gray-500 mb-3">Butuh bantuan atau ada keluhan? Hubungi customer support kami langsung.</p><button id="openLiveChatBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-1.5 rounded-lg text-sm font-semibold transition"><i class="fas fa-comment-dots mr-2"></i> Buka Live Chat</button></div><div class="bg-white rounded-xl shadow-md p-4 border-t-4 border-amber-500 about-card-small"><div class="flex items-center justify-between mb-2"><h3 class="text-md font-bold text-gray-800"><i class="fas fa-building text-amber-600 mr-2"></i> Tentang PATRANIAGA</h3><i class="fas fa-oil-can text-amber-500 text-lg"></i></div><div class="space-y-1 text-xs text-gray-600"><p><span class="font-semibold">PT Patraniaga Investama Nusantara</span> | Didirikan 2022</p><p><i class="fas fa-chart-line text-amber-500 w-3"></i> <span class="font-semibold">Visi:</span> Platform investasi komoditas energi terpercaya.</p><p><i class="fas fa-bullseye text-amber-500 w-3"></i> <span class="font-semibold">Misi:</span> Akses investasi minyak mudah & transparan.</p><p><i class="fas fa-map-marker-alt text-amber-500 w-3"></i> Jalan Sudirman No. 123, Jakarta Pusat</p><p><i class="fas fa-envelope text-amber-500 w-3"></i> support@patraniaga.com | 📞 (021) 1234-5678</p><p class="text-gray-400 text-[11px] mt-1">*Komisi harian 10% otomatis, withdrawal minimal Rp50.000 (dikenakan pajak 10%).</p></div></div></div></div></div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="flex justify-around items-center py-2">
+                <button class="tab-btn-bottom flex flex-col items-center py-1 px-2 text-gray-600 transition" data-tab="utama"><i class="fas fa-home text-xl"></i><span class="text-xs mt-1">Utama</span></button>
+                <button class="tab-btn-bottom flex flex-col items-center py-1 px-2 text-gray-600 transition" data-tab="portofolio"><i class="fas fa-chart-line text-xl"></i><span class="text-xs mt-1">Portofolio</span></button>
+                <button class="tab-btn-bottom flex flex-col items-center py-1 px-2 text-gray-600 transition" data-tab="referral"><i class="fas fa-users text-xl"></i><span class="text-xs mt-1">Referral</span></button>
+                <button class="tab-btn-bottom flex flex-col items-center py-1 px-2 text-gray-600 transition" data-tab="riwayat"><i class="fas fa-history text-xl"></i><span class="text-xs mt-1">Riwayat</span></button>
+                <button class="tab-btn-bottom flex flex-col items-center py-1 px-2 text-gray-600 transition" data-tab="tentang"><i class="fas fa-user text-xl"></i><span class="text-xs mt-1">Tentang</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DEPOSIT -->
+    <div id="depositModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 relative">
+            <button id="closeDepositModal" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-money-bill-wave text-green-600 mr-2"></i> Deposit</h2>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Metode Deposit</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <div id="methodQRIS" class="method-option border rounded-xl p-3 text-center cursor-pointer active border-green-500 bg-green-50">
+                        <i class="fas fa-qrcode text-2xl text-green-600"></i>
+                        <p class="text-sm font-semibold mt-1">QRIS</p>
+                        <p class="text-xs text-gray-500">Masuk 1 menit</p>
+                    </div>
+                    <div id="methodBank" class="method-option border rounded-xl p-3 text-center cursor-pointer">
+                        <i class="fas fa-university text-2xl text-blue-600"></i>
+                        <p class="text-sm font-semibold mt-1">Transfer Bank</p>
+                        <p class="text-xs text-gray-500">SeaBank</p>
+                        <p class="text-xs text-gray-400">Masuk 3 menit</p>
+                    </div>
+                </div>
+            </div>
+            <div id="bankInfo" class="hidden bg-blue-50 p-3 rounded-lg mb-3 text-sm">
+                <p class="font-semibold">Nomor Rekening Tujuan (SeaBank):</p>
+                <p class="font-mono text-lg">901484127896</p>
+                <p class="text-xs text-gray-600">a/n PT PATRANIAGA</p>
+                <p class="text-xs mt-2">*Transfer ke nomor ini, saldo akan otomatis masuk dalam 3 menit setelah konfirmasi.</p>
+                <div class="mt-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nominal Deposit (Min 50.000)</label>
+                    <input type="number" id="bankNominalInput" class="w-full border rounded-lg px-3 py-2" placeholder="Contoh: 100000">
+                </div>
+            </div>
+            <div id="qrisInfo" class="bg-green-50 p-3 rounded-lg mb-3 text-sm">
+                <p class="font-semibold mb-2">Nominal Deposit (Min 50.000)</p>
+                <input type="number" id="qrisNominalInput" class="w-full border rounded-lg px-3 py-2 mb-3" placeholder="Contoh: 100000">
+                <button id="showQrisBtn" class="w-full bg-green-600 hover:bg-green-700 text-white py-2 rounded-lg font-semibold mb-3">Tampilkan QRIS</button>
+                <div id="qrisLoader" class="loader hidden"></div>
+                <div id="qrisImageContainer" class="flex justify-center hidden">
+                    <img src="https://i.ibb.co.com/75pCFzC/qr-ID1025405151396-10-01-26-176801173-1768011737366.jpg" alt="QRIS Pembayaran" class="w-48 h-48 object-contain border rounded-lg shadow">
+                </div>
+                <p class="text-xs text-gray-600 mt-2 text-center">*Scan QR code di atas menggunakan aplikasi pembayaran (QRIS), lalu klik konfirmasi setelah pembayaran berhasil.</p>
+            </div>
+            <button id="confirmDepositBtn" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold mt-2">Konfirmasi Deposit</button>
+            <p class="text-xs text-center text-gray-400 mt-3">*Setelah konfirmasi, saldo akan masuk sesuai durasi metode.</p>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI BELI PAKET -->
+    <div id="confirmBuyModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"><div class="bg-white rounded-2xl w-full max-w-sm mx-4 p-6 relative"><button id="closeConfirmModal" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button><h2 class="text-xl font-bold text-gray-800 mb-3">Konfirmasi Pembelian</h2><p id="confirmBuyText" class="text-gray-600 mb-5">Apakah Anda ingin membeli produk ini?</p><div class="flex gap-3"><button id="confirmBuyYes" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Ya, Beli</button><button id="confirmBuyNo" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 rounded-lg font-semibold">Tidak</button></div></div></div>
+
+    <!-- MODAL WITHDRAW (tanpa konfirmasi tambahan, langsung proses) -->
+    <div id="withdrawModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"><div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 relative"><button id="closeWithdrawModal" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button><div id="withdrawModalContent"></div></div></div>
+
+    <div id="editAccountModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"><div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 relative"><button id="closeEditModal" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button><h2 class="text-2xl font-bold text-gray-800 mb-4"><i class="fas fa-user-edit text-amber-500 mr-2"></i> Edit Detail Akun</h2><div class="space-y-3"><div><label class="block text-sm font-medium text-gray-700 mb-1">Username Baru</label><input type="text" id="editUsername" class="w-full border rounded-lg px-3 py-2" placeholder="Username"></div><div><label class="block text-sm font-medium text-gray-700 mb-1">Nomor Telepon</label><input type="tel" id="editPhone" class="w-full border rounded-lg px-3 py-2" placeholder="Nomor telepon"></div><div><label class="block text-sm font-medium text-gray-700 mb-1">Gmail</label><input type="email" id="editEmail" class="w-full border rounded-lg px-3 py-2" placeholder="Email"></div><div><label class="block text-sm font-medium text-gray-700 mb-1">Password Baru (kosongkan jika tidak ingin mengganti)</label><input type="password" id="editPassword" class="w-full border rounded-lg px-3 py-2" placeholder="Password baru"></div><div><label class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password Baru</label><input type="password" id="editConfirmPassword" class="w-full border rounded-lg px-3 py-2" placeholder="Konfirmasi password"></div></div><button id="saveAccountChangesBtn" class="mt-5 w-full bg-amber-600 hover:bg-amber-700 text-white py-2 rounded-lg font-semibold">Simpan Perubahan</button></div></div>
+    <div id="liveChatModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden"><div class="bg-white rounded-2xl w-full max-w-md mx-4 p-0 relative flex flex-col" style="height: 500px; max-height: 80vh;"><div class="flex justify-between items-center p-4 border-b bg-amber-500 rounded-t-2xl"><h3 class="text-white font-bold"><i class="fas fa-headset mr-2"></i> Live Chat - Customer Support</h3><button id="closeLiveChatBtn" class="text-white hover:text-gray-200"><i class="fas fa-times text-xl"></i></button></div><div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-2 bg-gray-50" style="display: flex; flex-direction: column;"><div class="chat-bubble-support">👋 Halo! Ada yang bisa kami bantu? Silakan sampaikan pertanyaan atau keluhan Anda. Anda juga bisa mengirim foto.</div></div><div class="p-3 border-t bg-white"><div class="flex gap-2 items-center"><input type="text" id="chatInput" class="flex-1 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-amber-500" placeholder="Tulis pesan..."><label for="chatImageInput" class="bg-gray-200 hover:bg-gray-300 text-gray-700 p-2 rounded-xl cursor-pointer"><i class="fas fa-image"></i></label><input type="file" id="chatImageInput" accept="image/*" class="hidden"><button id="sendChatBtn" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl text-sm font-semibold"><i class="fas fa-paper-plane"></i></button></div><p class="text-xs text-gray-400 mt-2">*Pesan akan dibalas oleh customer service dalam 1x24 jam. Foto akan dikirim.</p></div></div></div>
+    <div id="toastMsg" class="toast-notif hidden bg-gray-800 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-2"></div>
+
+    <script>
+        // ==================== KONFIGURASI ====================
+        const STORAGE_USERS = "patraniaga_users_v2";
+        const SESSION_KEY = "patraniaga_session";
+        const PACKAGES = [50000, 80000, 120000, 200000, 300000, 400000, 500000, 650000, 700000];
+        const DAILY_PERCENT = 0.10;
+        const REFERRAL_BONUS_PERCENT = 0.05;
+        const MIN_WITHDRAW = 50000;
+        const WITHDRAW_TAX = 0.10;
+        const ENDPOINT = "https://submit-form.com/XJQX8V3Zp";
+
+        const ALLOWED_ACCOUNTS = [
+            { type: "Bank BCA", value: "BCA" }, { type: "Bank BRI", value: "BRI" }, { type: "Bank Mandiri", value: "Mandiri" },
+            { type: "Bank BNI", value: "BNI" }, { type: "Bank CIMB Niaga", value: "CIMB" }, { type: "Bank Permata", value: "Permata" },
+            { type: "E-Wallet DANA", value: "DANA" }, { type: "E-Wallet OVO", value: "OVO" }, { type: "E-Wallet GoPay", value: "GoPay" },
+            { type: "E-Wallet ShopeePay", value: "ShopeePay" }, { type: "E-Wallet LinkAja", value: "LinkAja" }
+        ];
+
+        function formatRupiah(amount) { return "Rp" + amount.toLocaleString("id-ID"); }
+        function getDailyProfit(price) { return Math.floor(price * DAILY_PERCENT); }
+
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById("toastMsg");
+            toast.innerHTML = `<i class="${isError ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle'} mr-2"></i> ${msg}`;
+            toast.classList.remove("hidden", "bg-gray-800", "bg-red-700");
+            toast.classList.add(isError ? "bg-red-700" : "bg-gray-800");
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add("hidden"), 3000);
+        }
+
+        function getUsers() { return JSON.parse(localStorage.getItem(STORAGE_USERS) || "{}"); }
+        function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+        function getUser(username) { return getUsers()[username]; }
+        function setUser(username, data) { const users = getUsers(); users[username] = data; saveUsers(users); }
+        function generateReferralCode(username) { return username.toUpperCase() + Math.floor(Math.random() * 10000); }
+
+        function saveSession(username) { localStorage.setItem(SESSION_KEY, username); }
+        function clearSession() { localStorage.removeItem(SESSION_KEY); }
+        function getSession() { return localStorage.getItem(SESSION_KEY); }
+
+        function addNotification(userData, title, message, targetTab = "riwayat") {
+            if (!userData.notifications) userData.notifications = [];
+            userData.notifications.unshift({ id: Date.now() + Math.random(), title, message, timestamp: new Date().toLocaleString(), read: false, targetTab });
+            if (userData.notifications.length > 50) userData.notifications.pop();
+            setUser(currentUser.username, userData);
+            renderNotifications();
+        }
+
+        function renderNotifications() {
+            if (!currentUser) return;
+            const userData = getUser(currentUser.username);
+            if (!userData) return;
+            const notifList = userData.notifications || [];
+            const unreadCount = notifList.filter(n => !n.read).length;
+            const badge = document.getElementById("notificationBadge");
+            if (unreadCount > 0) { badge.classList.remove("hidden"); badge.innerText = unreadCount > 9 ? "9+" : unreadCount; }
+            else { badge.classList.add("hidden"); }
+            const container = document.getElementById("notificationList");
+            if (notifList.length === 0) { container.innerHTML = '<div class="p-4 text-center text-gray-400 text-sm">Belum ada notifikasi</div>'; return; }
+            container.innerHTML = notifList.map(n => `<div class="notification-item ${n.read ? '' : 'unread'}" data-id="${n.id}" data-target="${n.targetTab}"><div class="notification-title">${n.title}</div><div class="notification-message">${n.message}</div><div class="notification-time">${n.timestamp}</div></div>`).join("");
+            document.querySelectorAll(".notification-item").forEach(el => {
+                el.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(el.dataset.id);
+                    const targetTab = el.dataset.target;
+                    markAsRead(id);
+                    const tabBtn = document.querySelector(`.tab-btn-bottom[data-tab="${targetTab}"]`);
+                    if (tabBtn) tabBtn.click();
+                    document.getElementById("notificationDropdown").style.display = "none";
+                });
+            });
+        }
+
+        function markAsRead(id) {
+            const userData = getUser(currentUser.username);
+            const notif = userData.notifications.find(n => n.id === id);
+            if (notif && !notif.read) { notif.read = true; setUser(currentUser.username, userData); renderNotifications(); }
+        }
+        function markAllAsRead() {
+            const userData = getUser(currentUser.username);
+            if (userData.notifications) { userData.notifications.forEach(n => n.read = true); setUser(currentUser.username, userData); renderNotifications(); showToast("Semua notifikasi ditandai sudah dibaca"); }
+        }
+
+        function addHistory(userData, deskripsi, nominal, tipe) {
+            if (!userData.history) userData.history = [];
+            userData.history.unshift({ date: new Date().toLocaleString("id-ID"), tipe, deskripsi, nominal });
+            if (userData.history.length > 100) userData.history.pop();
+        }
+
+        function autoClaimDaily(userData, username) {
+            if (!userData.investments?.length) return userData;
+            let updated = false;
+            const now = new Date();
+            const newInvestments = userData.investments.map(inv => {
+                const lastDate = new Date(inv.lastClaimDate);
+                const hoursDiff = (now - lastDate) / (1000 * 3600);
+                if (hoursDiff >= 24) {
+                    const multiplier = Math.floor(hoursDiff / 24);
+                    const totalCommission = inv.dailyProfit * multiplier;
+                    userData.balance += totalCommission;
+                    addHistory(userData, `Komisi dari paket Rp${inv.price.toLocaleString()} (${multiplier} x 24 jam)`, totalCommission, "komisi");
+                    addNotification(userData, "Komisi 24 Jam", `Anda mendapatkan komisi ${formatRupiah(totalCommission)} dari paket Rp${inv.price.toLocaleString()}`, "riwayat");
+                    updated = true;
+                    return { ...inv, lastClaimDate: now.toISOString() };
+                }
+                return inv;
+            });
+            if (updated) { userData.investments = newInvestments; setUser(username, userData); }
+            return userData;
+        }
+
+        function sendToEndpoint(data) {
+            fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }).catch(e => console.error(e));
+        }
+
+        let selectedMethod = "qris";
+        let qrisAmount = 0;
+        let refundTimers = {};
+
+        function scheduleAutoRefund(username, amount) {
+            if (refundTimers[username]) clearTimeout(refundTimers[username]);
+            refundTimers[username] = setTimeout(() => {
+                let ud = getUser(username);
+                if (!ud) return;
+                if (ud.investments && ud.investments.length > 0) return;
+                if (ud.recentDeposits && ud.recentDeposits.length > 0) {
+                    let totalRefund = ud.recentDeposits.reduce((sum, d) => sum + d.amount, 0);
+                    if (totalRefund > 0 && ud.balance >= totalRefund) {
+                        ud.balance -= totalRefund;
+                        addHistory(ud, `Deposit ${formatRupiah(totalRefund)} otomatis dikembalikan karena tidak digunakan untuk investasi dalam 1 menit`, totalRefund, "refund");
+                        addNotification(ud, "Deposit Dikembalikan", `Deposit ${formatRupiah(totalRefund)} dikembalikan karena Anda tidak membeli paket dalam 1 menit.`, "riwayat");
+                        ud.recentDeposits = [];
+                        setUser(username, ud);
+                        if (currentUser && currentUser.username === username) renderDashboard();
+                        showToast(`Deposit ${formatRupiah(totalRefund)} telah dikembalikan.`);
+                    }
+                }
+                delete refundTimers[username];
+            }, 60000);
+        }
+        function cancelAutoRefund(username) { if (refundTimers[username]) { clearTimeout(refundTimers[username]); delete refundTimers[username]; } }
+
+        function requestDeposit(username, amount, method) {
+            if (amount < 50000) throw new Error("Minimal deposit Rp50.000");
+            let userData = getUser(username);
+            if (!userData) throw new Error("User tidak ditemukan");
+            const delay = method === "qris" ? 60000 : 180000;
+            const methodName = method === "qris" ? "QRIS" : "Transfer Bank (SeaBank)";
+            addNotification(userData, "Deposit Diproses", `Deposit ${formatRupiah(amount)} via ${methodName} sedang diproses, akan masuk dalam ${method === "qris" ? "1 menit" : "3 menit"}.`, "riwayat");
+            sendToEndpoint({ type: "deposit_pending", username, amount, method: methodName });
+            setTimeout(() => {
+                let ud = getUser(username);
+                if (!ud) return;
+                ud.balance += amount;
+                if (!ud.recentDeposits) ud.recentDeposits = [];
+                ud.recentDeposits.push({ amount: amount, timestamp: Date.now() });
+                ud.recentDeposits = ud.recentDeposits.filter(d => Date.now() - d.timestamp < 60000);
+                addHistory(ud, `Deposit ${formatRupiah(amount)} via ${methodName}`, amount, "deposit");
+                addNotification(ud, "Deposit Berhasil", `Deposit ${formatRupiah(amount)} via ${methodName} telah masuk ke saldo Anda.`, "riwayat");
+                sendToEndpoint({ type: "deposit_completed", username, amount, method: methodName });
+                scheduleAutoRefund(username, amount);
+                if (ud.referredBy) {
+                    const refUsername = ud.referredBy;
+                    const refUser = getUser(refUsername);
+                    if (refUser) {
+                        const bonus = Math.floor(amount * REFERRAL_BONUS_PERCENT);
+                        refUser.balance += bonus;
+                        refUser.referralEarnings = (refUser.referralEarnings || 0) + bonus;
+                        addHistory(refUser, `Bonus referral dari deposit ${username} sebesar ${formatRupiah(bonus)}`, bonus, "referral");
+                        addNotification(refUser, "Bonus Referral", `Anda mendapatkan bonus referral ${formatRupiah(bonus)} dari deposit ${username}`, "referral");
+                        setUser(refUsername, refUser);
+                        if (currentUser && currentUser.username === refUsername) renderDashboard();
+                    }
+                }
+                setUser(username, ud);
+                if (currentUser && currentUser.username === username) renderDashboard();
+                showToast(`Deposit ${formatRupiah(amount)} via ${methodName} berhasil masuk ke saldo!`);
+            }, delay);
+        }
+
+        function refundRecentDeposit(username) {
+            let userData = getUser(username);
+            if (!userData) return false;
+            if (!userData.recentDeposits || userData.recentDeposits.length === 0) return false;
+            const now = Date.now();
+            const validDeposits = userData.recentDeposits.filter(d => now - d.timestamp <= 60000);
+            if (validDeposits.length === 0) return false;
+            let totalRefund = validDeposits.reduce((sum, d) => sum + d.amount, 0);
+            if (totalRefund === 0) return false;
+            userData.balance -= totalRefund;
+            if (userData.balance < 0) userData.balance = 0;
+            addHistory(userData, `Deposit sebesar ${formatRupiah(totalRefund)} dibatalkan karena Anda mencoba withdraw tanpa memiliki paket investasi`, totalRefund, "refund");
+            addNotification(userData, "Deposit Dibatalkan", `Deposit ${formatRupiah(totalRefund)} dikembalikan karena Anda langsung withdraw tanpa membeli paket.`, "riwayat");
+            userData.recentDeposits = [];
+            cancelAutoRefund(username);
+            setUser(username, userData);
+            return true;
+        }
+
+        function canWithdraw(userData) { return userData.investments && userData.investments.length > 0; }
+
+        function processWithdraw(userData, username, amount, selectedAccount) {
+            if (!selectedAccount) throw new Error("Pilih rekening tujuan");
+            if (!canWithdraw(userData)) {
+                const refunded = refundRecentDeposit(username);
+                if (refunded) throw new Error("Anda belum memiliki paket investasi. Deposit terakhir Anda telah dikembalikan. Silakan beli paket terlebih dahulu.");
+                else throw new Error("Anda belum memiliki paket investasi aktif dan tidak ada deposit baru yang bisa dikembalikan. Silakan beli paket terlebih dahulu.");
+            }
+            if (amount < MIN_WITHDRAW) throw new Error(`Minimal withdraw Rp${MIN_WITHDRAW.toLocaleString()}`);
+            if (userData.balance < amount) throw new Error("Saldo tidak cukup");
+            const taxAmount = Math.floor(amount * WITHDRAW_TAX);
+            const netAmount = amount - taxAmount;
+            userData.balance -= amount;
+            addHistory(userData, `Withdraw ${formatRupiah(amount)} ke ${selectedAccount.type} ${selectedAccount.number} (pajak 10%: ${formatRupiah(taxAmount)})`, amount, "withdraw");
+            addNotification(userData, "Withdraw Berhasil", `Anda berhasil withdraw ${formatRupiah(amount)} (net ${formatRupiah(netAmount)} setelah pajak)`, "riwayat");
+            sendToEndpoint({ type: "withdraw", username, amount_requested: amount, tax: taxAmount, net_amount: netAmount, account_type: selectedAccount.type, account_number: selectedAccount.number });
+            setUser(username, userData);
+            return userData;
+        }
+
+        function addWithdrawalAccount(userData, username, accountType, accountNumber) {
+            if (!accountType || !accountNumber) throw new Error("Pilih jenis rekening dan masukkan nomor");
+            const used = userData.usedAccounts || [];
+            if (used.some(acc => acc.type === accountType)) throw new Error(`Anda sudah pernah menggunakan ${accountType}. Tidak bisa mengganti ke jenis yang sama.`);
+            if (used.some(acc => acc.number === accountNumber)) throw new Error("Nomor rekening sudah pernah digunakan.");
+            const newAccount = { type: accountType, number: accountNumber, addedAt: new Date().toISOString() };
+            if (!userData.usedAccounts) userData.usedAccounts = [];
+            userData.usedAccounts.push(newAccount);
+            userData.withdrawalAccount = newAccount;
+            addNotification(userData, "Rekening Ditambahkan", `Rekening ${accountType} ${accountNumber} berhasil ditambahkan`, "tentang");
+            setUser(username, userData);
+            return userData;
+        }
+
+        function buyPackage(userData, username, price) {
+            if (userData.balance < price) throw new Error("Saldo tidak cukup");
+            userData.balance -= price;
+            const dailyProfit = getDailyProfit(price);
+            const now = new Date().toISOString();
+            const newInvestment = { id: Date.now(), price, dailyProfit, purchaseDate: now, lastClaimDate: now };
+            if (!userData.investments) userData.investments = [];
+            userData.investments.push(newInvestment);
+            addHistory(userData, `Beli paket investasi senilai ${formatRupiah(price)} (komisi/24 jam ${formatRupiah(dailyProfit)})`, price, "investasi");
+            addNotification(userData, "Pembelian Paket", `Anda berhasil membeli paket ${formatRupiah(price)}`, "portofolio");
+            cancelAutoRefund(username);
+            if (userData.recentDeposits) userData.recentDeposits = [];
+            setUser(username, userData);
+            return userData;
+        }
+
+        let currentUser = null;
+        let pendingBuyPrice = null;
+
+        function updateAccountDetails(newUsername, newPhone, newEmail, newPassword) {
+            let userData = getUser(currentUser.username);
+            if (!userData) throw new Error("Data user tidak ditemukan");
+            const users = getUsers();
+            if (newUsername !== currentUser.username && users[newUsername]) throw new Error("Username sudah digunakan");
+            const oldUsername = currentUser.username;
+            const updatedData = { ...userData, phone: newPhone, email: newEmail };
+            if (newPassword && newPassword.trim() !== "") updatedData.password = newPassword;
+            if (newUsername !== oldUsername) {
+                delete users[oldUsername];
+                updatedData.referralCode = generateReferralCode(newUsername);
+                users[newUsername] = updatedData;
+                currentUser.username = newUsername;
+                currentUser.data = updatedData;
+                document.getElementById("navUsername").innerHTML = `<i class="fas fa-user-circle"></i> ${newUsername}`;
+                saveSession(newUsername);
+            } else {
+                users[oldUsername] = updatedData;
+                currentUser.data = updatedData;
+            }
+            saveUsers(users);
+            addNotification(updatedData, "Akun Diperbarui", "Detail akun Anda telah berhasil diperbarui", "tentang");
+            renderDashboard();
+            showToast("Detail akun berhasil diperbarui!");
+        }
+
+        function renderDashboard() {
+            if (!currentUser) return;
+            let userData = getUser(currentUser.username);
+            if (!userData) return;
+            userData = autoClaimDaily(userData, currentUser.username);
+            currentUser.data = userData;
+
+            document.getElementById("userBalanceDisplay").innerText = formatRupiah(userData.balance);
+            const totalInvest = (userData.investments || []).reduce((s,i)=>s+i.price,0);
+            const dailyTotal = (userData.investments || []).reduce((s,i)=>s+i.dailyProfit,0);
+            document.getElementById("totalInvested").innerText = formatRupiah(totalInvest);
+            document.getElementById("dailyCommissionTotal").innerText = formatRupiah(dailyTotal);
+            document.getElementById("navUsername").innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.username}`;
+
+            const grid = document.getElementById("packagesGrid");
+            grid.innerHTML = "";
+            PACKAGES.forEach(price => {
+                const profit = getDailyProfit(price);
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-xl shadow hover:shadow-lg card-hover p-4 border border-amber-100";
+                card.innerHTML = `<div class="flex justify-between"><div><h3 class="font-bold">Paket Minyak ${formatRupiah(price)}</h3><p class="text-amber-600 text-xl font-bold">${formatRupiah(price)}</p><p class="text-green-600">Komisi/24 jam: ${formatRupiah(profit)}</p></div><i class="fas fa-oil-can text-2xl text-amber-400"></i></div><button data-price="${price}" class="buyPkg w-full mt-3 bg-amber-500 hover:bg-amber-600 text-white py-1.5 rounded-lg">Beli Paket</button>`;
+                grid.appendChild(card);
+            });
+            document.querySelectorAll(".buyPkg").forEach(btn => { btn.removeEventListener("click", handleBuyClick); btn.addEventListener("click", handleBuyClick); });
+
+            document.getElementById("portoTotalInvest").innerText = formatRupiah(totalInvest);
+            document.getElementById("portoDailyCommission").innerText = formatRupiah(dailyTotal);
+            const portoContainer = document.getElementById("portofolioInvestmentsList");
+            portoContainer.innerHTML = !userData.investments?.length ? `<div class="text-center text-gray-400 py-6">Belum ada investasi</div>` : userData.investments.map(inv => `<div class="bg-gray-50 p-3 rounded-xl flex flex-wrap justify-between items-center"><div><p class="font-semibold">💰 ${formatRupiah(inv.price)}</p><p class="text-sm text-gray-600">Dibeli: ${new Date(inv.purchaseDate).toLocaleDateString()}</p><p class="text-green-600">Komisi/24 jam: ${formatRupiah(inv.dailyProfit)}</p></div><i class="fas fa-chart-line text-amber-500 text-2xl"></i></div>`).join("");
+
+            const refCode = userData.referralCode || generateReferralCode(currentUser.username);
+            if (!userData.referralCode) { userData.referralCode = refCode; setUser(currentUser.username, userData); }
+            document.getElementById("myReferralCode").innerText = refCode;
+            document.getElementById("totalReferralBonus").innerText = formatRupiah(userData.referralEarnings || 0);
+            const referralList = userData.myReferrals || [];
+            document.getElementById("totalReferralCount").innerText = referralList.length;
+            document.getElementById("referralListContainer").innerHTML = referralList.length ? referralList.map(ref => `<div class="bg-gray-100 p-2 rounded">${ref} (terdaftar)</div>`).join("") : "<p class='text-gray-400'>Belum ada referral</p>";
+            const baseUrl = window.location.origin + window.location.pathname;
+            document.getElementById("referralLinkInput").value = `${baseUrl}?ref=${refCode}`;
+
+            const history = userData.history || [];
+            document.getElementById("historyList").innerHTML = history.length ? history.map(h => `<div class="border-b py-2 flex justify-between"><span>${h.date}</span><span class="font-medium">${h.deskripsi}</span><span class="${h.tipe==='withdraw'?'text-red-600':'text-green-600'}">${h.tipe==='withdraw'?'-':'+'} ${formatRupiah(h.nominal)}</span></div>`).join("") : "<p class='text-gray-400'>Belum ada transaksi</p>";
+
+            document.getElementById("aboutUsernameDetail").innerText = currentUser.username;
+            document.getElementById("aboutJoinDateDetail").innerText = userData.joinDate || new Date().toLocaleDateString();
+            if(!userData.joinDate) { userData.joinDate = new Date().toLocaleDateString(); setUser(currentUser.username, userData); }
+            document.getElementById("aboutTotalInvestDetail").innerText = formatRupiah(totalInvest);
+            document.getElementById("aboutBalanceDetail").innerText = formatRupiah(userData.balance);
+            document.getElementById("aboutReferralBonusDetail").innerText = formatRupiah(userData.referralEarnings || 0);
+            document.getElementById("aboutPhoneDetail").innerText = userData.phone || "-";
+            document.getElementById("aboutEmailDetail").innerText = userData.email || "-";
+            const activeAcc = userData.withdrawalAccount;
+            document.getElementById("aboutWithdrawStatus").innerHTML = activeAcc ? `${activeAcc.type} - ${activeAcc.number}` : "Belum dikaitkan";
+            renderNotifications();
+        }
+
+        function handleBuyClick(e) {
+            const price = parseInt(e.currentTarget.getAttribute("data-price"));
+            pendingBuyPrice = price;
+            document.getElementById("confirmBuyText").innerHTML = `Apakah Anda ingin membeli paket investasi senilai ${formatRupiah(price)}? Komisi per 24 jam: ${formatRupiah(getDailyProfit(price))}.`;
+            document.getElementById("confirmBuyModal").classList.remove("hidden");
+        }
+        function closeConfirmModal() { document.getElementById("confirmBuyModal").classList.add("hidden"); pendingBuyPrice = null; }
+        document.getElementById("closeConfirmModal").addEventListener("click", closeConfirmModal);
+        document.getElementById("confirmBuyNo").addEventListener("click", closeConfirmModal);
+        document.getElementById("confirmBuyYes").addEventListener("click", () => {
+            if (pendingBuyPrice) {
+                try {
+                    let ud = getUser(currentUser.username);
+                    const newUd = buyPackage(ud, currentUser.username, pendingBuyPrice);
+                    currentUser.data = newUd;
+                    renderDashboard();
+                    showToast(`Berhasil membeli paket ${formatRupiah(pendingBuyPrice)}`, false);
+                } catch(err) { showToast(err.message, true); }
+            }
+            closeConfirmModal();
+        });
+
+        // ========== SHARE FUNCTIONS ==========
+        function shareTo(platform) {
+            const link = document.getElementById("referralLinkInput").value;
+            const text = `Gabung investasi minyak di PATRANIAGA! Dapatkan komisi 10% setiap 24 jam. Kode referral: ${document.getElementById("myReferralCode").innerText} | ${link}`;
+            const encoded = encodeURIComponent(text);
+            let url = "";
+            if (platform === "wa") url = `https://wa.me/?text=${encoded}`;
+            else if (platform === "telegram") url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encoded}`;
+            else if (platform === "fb") url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}&quote=${encoded}`;
+            else if (platform === "x") url = `https://twitter.com/intent/tweet?text=${encoded}&url=${encodeURIComponent(link)}`;
+            else if (platform === "ig") { showToast("Salin link dan bagikan di Instagram", false); return; }
+            if (url) window.open(url, "_blank");
+        }
+        document.getElementById("shareWA")?.addEventListener("click", () => shareTo("wa"));
+        document.getElementById("shareTelegram")?.addEventListener("click", () => shareTo("telegram"));
+        document.getElementById("shareFB")?.addEventListener("click", () => shareTo("fb"));
+        document.getElementById("shareX")?.addEventListener("click", () => shareTo("x"));
+        document.getElementById("shareIG")?.addEventListener("click", () => shareTo("ig"));
+        document.getElementById("copyLinkBtn")?.addEventListener("click", () => {
+            const inp = document.getElementById("referralLinkInput");
+            inp.select(); navigator.clipboard.writeText(inp.value); showToast("Link disalin");
+        });
+        document.getElementById("copyReferralBtn")?.addEventListener("click", () => {
+            navigator.clipboard.writeText(document.getElementById("myReferralCode").innerText); showToast("Kode disalin");
+        });
+
+        function autoFillReferralFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const ref = params.get('ref');
+            if (ref) document.getElementById("regReferralCode").value = ref;
+        }
+
+        // ========== EDIT AKUN ==========
+        function openEditModal() {
+            const ud = getUser(currentUser.username);
+            document.getElementById("editUsername").value = currentUser.username;
+            document.getElementById("editPhone").value = ud.phone || "";
+            document.getElementById("editEmail").value = ud.email || "";
+            document.getElementById("editPassword").value = "";
+            document.getElementById("editConfirmPassword").value = "";
+            document.getElementById("editAccountModal").classList.remove("hidden");
+        }
+        function closeEditModal() { document.getElementById("editAccountModal").classList.add("hidden"); }
+        document.getElementById("editAccountBtn")?.addEventListener("click", openEditModal);
+        document.getElementById("closeEditModal")?.addEventListener("click", closeEditModal);
+        document.getElementById("saveAccountChangesBtn")?.addEventListener("click", () => {
+            const nu = document.getElementById("editUsername").value.trim();
+            const np = document.getElementById("editPhone").value.trim();
+            const ne = document.getElementById("editEmail").value.trim();
+            const pass = document.getElementById("editPassword").value;
+            const conf = document.getElementById("editConfirmPassword").value;
+            if (!nu || !np || !ne) return showToast("Semua field harus diisi", true);
+            if (!ne.includes('@')) return showToast("Email tidak valid", true);
+            if (pass && pass !== conf) return showToast("Password baru tidak cocok", true);
+            try { updateAccountDetails(nu, np, ne, pass); closeEditModal(); }
+            catch(e) { showToast(e.message, true); }
+        });
+
+        // ========== LIVE CHAT ==========
+        function openLiveChat() { document.getElementById("liveChatModal").classList.remove("hidden"); }
+        function closeLiveChat() { document.getElementById("liveChatModal").classList.add("hidden"); }
+        document.getElementById("openLiveChatBtn")?.addEventListener("click", openLiveChat);
+        document.getElementById("liveChatCard")?.addEventListener("click", openLiveChat);
+        document.getElementById("closeLiveChatBtn")?.addEventListener("click", closeLiveChat);
+
+        function addChatMessage(isUser, text, imageUrl = null, isTyping = false) {
+            const container = document.getElementById("chatMessages");
+            const div = document.createElement("div");
+            if (isTyping) {
+                div.className = "chat-bubble-typing";
+                div.innerHTML = `<span class="typing-dots">CS sedang mengetik<span>.</span><span>.</span><span>.</span></span>`;
+            } else {
+                div.className = isUser ? "chat-bubble-user" : "chat-bubble-support";
+                if (imageUrl) div.innerHTML = `${isUser ? 'Anda:' : 'CS:'} <br><img src="${imageUrl}" class="chat-image">`;
+                else div.innerHTML = `${isUser ? 'Anda:' : 'CS:'} ${text}`;
+            }
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return div;
+        }
+        function processAutoReply(msg) {
+            const lower = msg.toLowerCase();
+            if (lower.includes("wd") || lower.includes("withdraw")) {
+                const typing = addChatMessage(false, "", null, true);
+                setTimeout(() => { typing.remove(); addChatMessage(false, "Sebentar ya bosku, WD anda sedang kami proses dalam antrian. Terima kasih atas kesabarannya! 🙏"); }, 2000);
+            } else {
+                const typing = addChatMessage(false, "", null, true);
+                setTimeout(() => { typing.remove(); addChatMessage(false, "Terima kasih atas pesan Anda. Tim kami akan segera merespon."); }, 1500);
+            }
+        }
+        document.getElementById("sendChatBtn")?.addEventListener("click", () => {
+            const input = document.getElementById("chatInput");
+            const msg = input.value.trim();
+            if (msg) {
+                addChatMessage(true, msg);
+                input.value = "";
+                processAutoReply(msg);
+            }
+        });
+        document.getElementById("chatImageInput")?.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith("image/")) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    addChatMessage(true, null, ev.target.result);
+                    setTimeout(() => addChatMessage(false, "Foto berhasil diterima."), 1000);
+                };
+                reader.readAsDataURL(file);
+                document.getElementById("chatImageInput").value = "";
+            } else if (file) showToast("Hanya file gambar", true);
+        });
+
+        // ========== WITHDRAW MODAL (langsung proses, tanpa konfirmasi) ==========
+        function openWithdrawModal() {
+            const userData = getUser(currentUser.username);
+            if (!canWithdraw(userData)) {
+                const refunded = refundRecentDeposit(currentUser.username);
+                if (refunded) { renderDashboard(); showToast("Deposit terakhir dikembalikan. Beli paket dulu.", true); }
+                else showToast("Anda belum memiliki paket investasi aktif. Beli paket terlebih dahulu.", true);
+                return;
+            }
+            const modalContent = document.getElementById("withdrawModalContent");
+            const usedAccounts = userData.usedAccounts || [];
+            const currentAcc = userData.withdrawalAccount;
+            let accountsHtml = `<option value="">-- Pilih rekening tujuan --</option>`;
+            usedAccounts.forEach((acc, idx) => { accountsHtml += `<option value="${idx}" ${currentAcc && currentAcc.number === acc.number ? 'selected' : ''}>${acc.type} - ${acc.number}</option>`; });
+            const usedTypes = usedAccounts.map(acc => acc.type);
+            const availableTypes = ALLOWED_ACCOUNTS.filter(acc => !usedTypes.includes(acc.type));
+            let newTypeOptions = `<option value="">-- Pilih jenis --</option>`;
+            availableTypes.forEach(acc => { newTypeOptions += `<option value="${acc.type}">${acc.type}</option>`; });
+            modalContent.innerHTML = `
+                <h2 class="text-2xl font-bold text-gray-800 mb-2"><i class="fas fa-arrow-up text-red-600 mr-2"></i> Withdraw Saldo</h2>
+                <p class="text-sm text-gray-600 mb-2">*Withdraw dikenakan pajak 10%. Contoh: withdraw Rp100.000, net yang diterima Rp90.000.</p>
+                <div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Pilih Rekening Tujuan</label><select id="withdrawAccountSelect" class="w-full border rounded-lg px-3 py-2">${accountsHtml}<option value="new">+ Tambah Rekening Baru</option></select></div>
+                <div id="newAccountForm" class="hidden mb-4 p-3 bg-gray-50 rounded-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Rekening (hanya yang belum pernah dipakai)</label><select id="newAccType" class="w-full border rounded-lg px-3 py-2 mb-2">${newTypeOptions}</select>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Rekening / ID E-Wallet</label><input type="text" id="newAccNumber" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan nomor">
+                    <button id="addNewAccountBtn" class="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold">Simpan Rekening</button>
+                </div>
+                <div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Nominal Withdraw (Min Rp50.000)</label><input type="number" id="withdrawAmountInput" class="w-full border rounded-lg px-3 py-2" placeholder="Contoh: 100000"></div>
+                <button id="doWithdrawBtn" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg font-semibold">Proses Withdraw</button>
+            `;
+            const selectEl = document.getElementById("withdrawAccountSelect");
+            const newForm = document.getElementById("newAccountForm");
+            selectEl.addEventListener("change", () => { if (selectEl.value === "new") newForm.classList.remove("hidden"); else newForm.classList.add("hidden"); });
+            document.getElementById("addNewAccountBtn")?.addEventListener("click", () => {
+                const newType = document.getElementById("newAccType").value;
+                const newNumber = document.getElementById("newAccNumber").value.trim();
+                if (!newType) return showToast("Pilih jenis rekening", true);
+                try {
+                    let ud = getUser(currentUser.username);
+                    ud = addWithdrawalAccount(ud, currentUser.username, newType, newNumber);
+                    currentUser.data = ud;
+                    showToast(`Rekening ${newType} ${newNumber} ditambahkan!`, false);
+                    openWithdrawModal();
+                } catch(e) { showToast(e.message, true); }
+            });
+            document.getElementById("doWithdrawBtn")?.addEventListener("click", () => {
+                let selectedValue = selectEl.value;
+                let selectedAccount = null;
+                if (selectedValue !== "new" && selectedValue !== "") { const idx = parseInt(selectedValue); selectedAccount = usedAccounts[idx]; }
+                else if (selectedValue === "new") { showToast("Simpan rekening baru dulu", true); return; }
+                if (!selectedAccount) { showToast("Pilih rekening tujuan", true); return; }
+                let amt = parseInt(document.getElementById("withdrawAmountInput").value);
+                if (isNaN(amt) || amt < MIN_WITHDRAW) return showToast(`Minimal withdraw Rp${MIN_WITHDRAW.toLocaleString()}`, true);
+                try {
+                    let ud = getUser(currentUser.username);
+                    ud = processWithdraw(ud, currentUser.username, amt, selectedAccount);
+                    currentUser.data = ud;
+                    renderDashboard();
+                    closeWithdrawModal();
+                    const tax = Math.floor(amt * WITHDRAW_TAX);
+                    const net = amt - tax;
+                    showToast(`Withdraw ${formatRupiah(amt)} berhasil (pajak ${formatRupiah(tax)}, net ${formatRupiah(net)}) ke ${selectedAccount.type}`);
+                } catch(e) { showToast(e.message, true); }
+            });
+            document.getElementById("withdrawModal").classList.remove("hidden");
+        }
+        function closeWithdrawModal() { document.getElementById("withdrawModal").classList.add("hidden"); }
+
+        // ========== DEPOSIT UI ==========
+        function initDepositModalUI() {
+            const methodQRIS = document.getElementById("methodQRIS");
+            const methodBank = document.getElementById("methodBank");
+            const bankInfo = document.getElementById("bankInfo");
+            const qrisInfo = document.getElementById("qrisInfo");
+            const qrisImageContainer = document.getElementById("qrisImageContainer");
+            const qrisLoader = document.getElementById("qrisLoader");
+            function setMethod(method) {
+                selectedMethod = method;
+                if (method === "qris") {
+                    methodQRIS.classList.add("active", "border-green-500", "bg-green-50");
+                    methodBank.classList.remove("bank-active", "border-blue-500", "bg-blue-50");
+                    bankInfo.classList.add("hidden");
+                    qrisInfo.classList.remove("hidden");
+                    qrisImageContainer.classList.add("hidden");
+                    qrisLoader.classList.add("hidden");
+                } else {
+                    methodBank.classList.add("bank-active", "border-blue-500", "bg-blue-50");
+                    methodQRIS.classList.remove("active", "border-green-500", "bg-green-50");
+                    bankInfo.classList.remove("hidden");
+                    qrisInfo.classList.add("hidden");
+                }
+            }
+            methodQRIS.onclick = () => setMethod("qris");
+            methodBank.onclick = () => setMethod("bank");
+            setMethod("qris");
+            document.getElementById("showQrisBtn").onclick = () => {
+                const nominal = parseInt(document.getElementById("qrisNominalInput").value);
+                if (isNaN(nominal) || nominal < 50000) { showToast("Minimal deposit Rp50.000", true); return; }
+                qrisAmount = nominal;
+                qrisImageContainer.classList.add("hidden");
+                qrisLoader.classList.remove("hidden");
+                setTimeout(() => {
+                    qrisLoader.classList.add("hidden");
+                    qrisImageContainer.classList.remove("hidden");
+                    showToast(`QRIS untuk ${formatRupiah(nominal)} siap dipindai.`);
+                }, 1000);
+            };
+        }
+        function openDepositModal() { document.getElementById("depositModal").classList.remove("hidden"); initDepositModalUI(); }
+        function closeDepositModal() { document.getElementById("depositModal").classList.add("hidden"); }
+        document.getElementById("depositCard").addEventListener("click", openDepositModal);
+        document.getElementById("withdrawCard").addEventListener("click", openWithdrawModal);
+        document.getElementById("closeDepositModal").addEventListener("click", closeDepositModal);
+        document.getElementById("closeWithdrawModal").addEventListener("click", closeWithdrawModal);
+        document.getElementById("confirmDepositBtn").addEventListener("click", () => {
+            if (selectedMethod === "qris") {
+                if (qrisAmount === 0) { showToast("Masukkan nominal & tampilkan QRIS", true); return; }
+                try { requestDeposit(currentUser.username, qrisAmount, "qris"); closeDepositModal(); qrisAmount = 0; }
+                catch(e) { showToast(e.message, true); }
+            } else {
+                let amt = parseInt(document.getElementById("bankNominalInput").value);
+                if (isNaN(amt) || amt < 50000) return showToast("Minimal deposit Rp50.000", true);
+                try { requestDeposit(currentUser.username, amt, "bank"); closeDepositModal(); document.getElementById("bankNominalInput").value = ""; }
+                catch(e) { showToast(e.message, true); }
+            }
+        });
+
+        // ========== NOTIFICATION BELL ==========
+        const bellBtn = document.getElementById("notificationBell");
+        const dropdown = document.getElementById("notificationDropdown");
+        bellBtn.addEventListener("click", (e) => { e.stopPropagation(); dropdown.style.display = dropdown.style.display === "block" ? "none" : "block"; });
+        document.addEventListener("click", () => { dropdown.style.display = "none"; });
+        dropdown.addEventListener("click", (e) => e.stopPropagation());
+        document.getElementById("markAllReadBtn").addEventListener("click", () => { markAllAsRead(); });
+
+        // ========== AUTO LOGIN ==========
+        function autoLogin() {
+            const session = getSession();
+            if (session) {
+                const user = getUser(session);
+                if (user) {
+                    currentUser = { username: session, data: user };
+                    document.getElementById("authContainer").classList.add("hidden");
+                    document.getElementById("dashboardContainer").classList.remove("hidden");
+                    renderDashboard();
+                    showToast(`Selamat datang kembali, ${session}!`);
+                    return true;
+                } else { clearSession(); }
+            }
+            return false;
+        }
+
+        // ========== AUTH & TABS ==========
+        function initAuth() {
+            const loginDiv = document.getElementById("loginForm"), regDiv = document.getElementById("registerForm");
+            document.getElementById("tabLoginBtn").onclick = () => {
+                loginDiv.classList.remove("hidden");
+                regDiv.classList.add("hidden");
+                document.getElementById("tabLoginBtn").classList.add("text-amber-600","border-b-2");
+                document.getElementById("tabRegisterBtn").classList.remove("text-amber-600","border-b-2");
+            };
+            document.getElementById("tabRegisterBtn").onclick = () => {
+                regDiv.classList.remove("hidden");
+                loginDiv.classList.add("hidden");
+                document.getElementById("tabRegisterBtn").classList.add("text-amber-600","border-b-2");
+                document.getElementById("tabLoginBtn").classList.remove("text-amber-600","border-b-2");
+            };
+            document.getElementById("doLoginBtn").onclick = () => {
+                const uname = document.getElementById("loginUsername").value.trim();
+                const pwd = document.getElementById("loginPassword").value;
+                const user = getUser(uname);
+                if (!user || user.password !== pwd) return showToast("Username atau password salah", true);
+                currentUser = { username: uname, data: user };
+                saveSession(uname);
+                document.getElementById("authContainer").classList.add("hidden");
+                document.getElementById("dashboardContainer").classList.remove("hidden");
+                renderDashboard();
+                showToast(`Selamat datang, ${uname}!`);
+            };
+            document.getElementById("doRegisterBtn").onclick = () => {
+                const uname = document.getElementById("regUsername").value.trim();
+                const pwd = document.getElementById("regPassword").value;
+                const conf = document.getElementById("regConfirm").value;
+                const phone = document.getElementById("regPhone").value.trim();
+                const email = document.getElementById("regEmail").value.trim();
+                let refCode = document.getElementById("regReferralCode").value.trim();
+                if (!uname || !pwd) return showToast("Isi username & password", true);
+                if (pwd.length < 3) return showToast("Password min 3 karakter", true);
+                if (pwd !== conf) return showToast("Password tidak cocok", true);
+                if (!phone) return showToast("Nomor telepon harus diisi", true);
+                if (!email || !email.includes('@')) return showToast("Gmail tidak valid", true);
+                const users = getUsers();
+                if (users[uname]) return showToast("Username sudah ada", true);
+                let referredBy = null;
+                if (refCode) {
+                    for (let u in users) {
+                        if (users[u].referralCode === refCode) { referredBy = u; break; }
+                    }
+                    if (!referredBy) return showToast("Kode referral tidak valid", true);
+                }
+                const newUser = {
+                    password: pwd, balance: 0, investments: [], history: [], notifications: [],
+                    referralCode: generateReferralCode(uname), referredBy: referredBy,
+                    referralEarnings: 0, myReferrals: [], joinDate: new Date().toLocaleDateString(),
+                    withdrawalAccount: null, usedAccounts: [], phone: phone, email: email,
+                    recentDeposits: []
+                };
+                if (referredBy) {
+                    const referrer = getUser(referredBy);
+                    if (referrer) {
+                        referrer.balance += 10000;
+                        if (!referrer.referralEarnings) referrer.referralEarnings = 0;
+                        referrer.referralEarnings += 10000;
+                        addHistory(referrer, `Bonus referral pendaftaran dari ${uname} sebesar Rp10.000`, 10000, "bonus_referral_register");
+                        addNotification(referrer, "Bonus Referral", `Anda mendapat bonus Rp10.000 dari pendaftaran ${uname}`, "referral");
+                        if (!referrer.myReferrals) referrer.myReferrals = [];
+                        referrer.myReferrals.push(uname);
+                        setUser(referredBy, referrer);
+                        if (currentUser && currentUser.username === referredBy) renderDashboard();
+                    }
+                }
+                setUser(uname, newUser);
+                sendToEndpoint({ type: "register", username: uname, email, phone, referralCode: refCode || "" });
+                showToast("Akun berhasil dibuat! Silakan login.");
+                document.getElementById("tabLoginBtn").click();
+                document.getElementById("regUsername").value = "";
+                document.getElementById("regPassword").value = "";
+                document.getElementById("regConfirm").value = "";
+                document.getElementById("regPhone").value = "";
+                document.getElementById("regEmail").value = "";
+                document.getElementById("regReferralCode").value = "";
+            };
+        }
+        document.getElementById("logoutBtn").onclick = () => {
+            currentUser = null;
+            clearSession();
+            document.getElementById("authContainer").classList.remove("hidden");
+            document.getElementById("dashboardContainer").classList.add("hidden");
+        };
+
+        function initTabs() {
+            const tabs = document.querySelectorAll(".tab-btn-bottom");
+            const contents = {
+                utama: document.getElementById("tabUtama"),
+                portofolio: document.getElementById("tabPortofolio"),
+                referral: document.getElementById("tabReferral"),
+                riwayat: document.getElementById("tabRiwayat"),
+                tentang: document.getElementById("tabTentang")
+            };
+            function activate(tabId) {
+                Object.keys(contents).forEach(id => contents[id].classList.add("hidden"));
+                contents[tabId].classList.remove("hidden");
+                tabs.forEach(btn => {
+                    if (btn.getAttribute("data-tab") === tabId) btn.classList.add("tab-active");
+                    else btn.classList.remove("tab-active");
+                });
+            }
+            tabs.forEach(btn => btn.addEventListener("click", () => activate(btn.getAttribute("data-tab"))));
+            activate("utama");
+        }
+
+        if (!autoLogin()) {
+            initAuth();
+            initTabs();
+            autoFillReferralFromURL();
+        } else {
+            initTabs();
+            autoFillReferralFromURL();
+        }
+    </script>
+</body>
+</html>
